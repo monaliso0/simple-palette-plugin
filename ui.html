@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px;
+      background: #FAFAFA;
+      color: #000;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      background: #000;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo svg { display: block; }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    /* ── Steps ── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      background: #F1F1F1;
+      border-radius: 12px;
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #000;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-text {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #444;
+    }
+
+    .step-text strong {
+      color: #000;
+      font-weight: 500;
+    }
+
+    /* ── Textarea ── */
+    .textarea-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(0,0,0,0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 140px;
+      border: 1.5px solid #E7E7E7;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      color: #333;
+      background: #fff;
+      resize: none;
+      outline: none;
+      transition: border-color 150ms;
+    }
+
+    textarea:focus { border-color: #000; }
+    textarea::placeholder { color: rgba(0,0,0,0.25); }
+
+    /* ── Error ── */
+    .error-msg {
+      font-size: 11px;
+      color: #E5483D;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .error-msg.visible { display: block; }
+
+    /* ── Preview ── */
+    .preview {
+      margin-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .preview.visible { display: flex; }
+
+    .preview-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(0,0,0,0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .palette-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: #000;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 3px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: auto;
+      padding-top: 16px;
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms, opacity 150ms;
+    }
+
+    .btn-cancel {
+      width: 100px;
+      flex-shrink: 0;
+      background: #F1F1F1;
+      color: #000;
+    }
+
+    .btn-cancel:hover { background: #E7E7E7; }
+
+    .btn-import {
+      flex: 1;
+      background: #000;
+      color: #fff;
+    }
+
+    .btn-import:hover { background: #222; }
+    .btn-import:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* ── Success state ── */
+    .success {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex: 1;
+      gap: 12px;
+      padding: 20px 0;
+    }
+
+    .success.visible { display: flex; }
+
+    .success-icon {
+      width: 48px;
+      height: 48px;
+      background: #000;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .success-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .success-sub {
+      font-size: 12px;
+      color: rgba(0,0,0,0.45);
+      line-height: 1.5;
+    }
+
+    .main-content { display: flex; flex-direction: column; flex: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="4" cy="4" r="2.5" fill="#fff" opacity="0.9"/>
+        <circle cx="12" cy="4" r="2.5" fill="#fff" opacity="0.6"/>
+        <circle cx="4" cy="12" r="2.5" fill="#fff" opacity="0.4"/>
+        <circle cx="12" cy="12" r="2.5" fill="#fff" opacity="0.2"/>
+      </svg>
+    </div>
+    <span class="header-title">Simple Palette</span>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content" id="mainContent">
+
+    <!-- Steps -->
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          In <strong>Simple Palette</strong>, click <strong>Export</strong> → select <strong>Figma / Tokens</strong> → click <strong>Copy</strong>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          Paste the JSON below and click <strong>Import to Figma</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Textarea -->
+    <div class="textarea-label">Paste JSON</div>
+    <textarea id="jsonInput" placeholder='{ "color": { "blue": { "100": { "$value": "#e8f0ff" } } } }'></textarea>
+    <div class="error-msg" id="errorMsg">Invalid JSON — make sure you copied from the Figma / Tokens tab.</div>
+
+    <!-- Preview -->
+    <div class="preview" id="preview">
+      <div class="preview-label">Preview</div>
+      <div id="previewPalettes"></div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <button class="btn-cancel" id="btnCancel">Cancel</button>
+      <button class="btn-import" id="btnImport" disabled>Import to Figma</button>
+    </div>
+
+  </div>
+
+  <!-- Success state -->
+  <div class="success" id="successState">
+    <div class="success-icon">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M4 10l4.5 4.5L16 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="success-title">Colors imported!</div>
+    <div class="success-sub" id="successSub"></div>
+  </div>
+
+  <script>
+    const jsonInput   = document.getElementById('jsonInput');
+    const errorMsg    = document.getElementById('errorMsg');
+    const preview     = document.getElementById('preview');
+    const previewPals = document.getElementById('previewPalettes');
+    const btnImport   = document.getElementById('btnImport');
+    const btnCancel   = document.getElementById('btnCancel');
+    const mainContent = document.getElementById('mainContent');
+    const successState = document.getElementById('successState');
+    const successSub  = document.getElementById('successSub');
+
+    let parsedPalettes = null;
+
+    // Parse JSON from textarea
+    jsonInput.addEventListener('input', () => {
+      const raw = jsonInput.value.trim();
+      if (!raw) {
+        reset();
+        return;
+      }
+
+      try {
+        const json = JSON.parse(raw);
+        parsedPalettes = parseTokens(json);
+
+        if (!parsedPalettes.length) throw new Error('No palettes found');
+
+        errorMsg.classList.remove('visible');
+        renderPreview(parsedPalettes);
+        preview.classList.add('visible');
+        btnImport.disabled = false;
+      } catch {
+        parsedPalettes = null;
+        errorMsg.classList.add('visible');
+        preview.classList.remove('visible');
+        btnImport.disabled = true;
+      }
+    });
+
+    // Parse W3C Design Tokens format
+    function parseTokens(json) {
+      const colorGroup = json.color || json;
+      const palettes = [];
+
+      for (const [paletteName, stops] of Object.entries(colorGroup)) {
+        if (typeof stops !== 'object') continue;
+        const stopsArr = [];
+
+        for (const [step, tokenObj] of Object.entries(stops)) {
+          const hex = tokenObj.$value || tokenObj.value || tokenObj;
+          if (typeof hex === 'string' && hex.startsWith('#')) {
+            stopsArr.push({ step, hex });
+          }
+        }
+
+        if (stopsArr.length) {
+          palettes.push({ name: paletteName, stops: stopsArr });
+        }
+      }
+
+      return palettes;
+    }
+
+    // Render color preview
+    function renderPreview(palettes) {
+      previewPals.innerHTML = '';
+      for (const palette of palettes) {
+        const row = document.createElement('div');
+        row.className = 'palette-row';
+
+        const name = document.createElement('div');
+        name.className = 'palette-name';
+        name.textContent = capitalize(palette.name);
+        row.appendChild(name);
+
+        const swatches = document.createElement('div');
+        swatches.className = 'swatches';
+        for (const stop of palette.stops) {
+          const s = document.createElement('div');
+          s.className = 'swatch';
+          s.style.background = stop.hex;
+          s.title = `${stop.step}: ${stop.hex}`;
+          swatches.appendChild(s);
+        }
+        row.appendChild(swatches);
+        previewPals.appendChild(row);
+      }
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function reset() {
+      parsedPalettes = null;
+      errorMsg.classList.remove('visible');
+      preview.classList.remove('visible');
+      btnImport.disabled = true;
+    }
+
+    // Import button
+    btnImport.addEventListener('click', () => {
+      if (!parsedPalettes) return;
+      btnImport.disabled = true;
+      btnImport.textContent = 'Importing…';
+      parent.postMessage({ pluginMessage: { type: 'import', palettes: parsedPalettes } }, '*');
+    });
+
+    // Cancel button
+    btnCancel.addEventListener('click', () => {
+      parent.postMessage({ pluginMessage: { type: 'close' } }, '*');
+    });
+
+    // Handle messages from code.js
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (!msg) return;
+
+      if (msg.type === 'success') {
+        mainContent.style.display = 'none';
+        successState.classList.add('visible');
+        const total = msg.created + msg.updated;
+        successSub.textContent =
+          `${total} color variable${total !== 1 ? 's' : ''} synced to your Figma file` +
+          (msg.updated ? ` (${msg.updated} updated)` : '') + '.';
+      }
+
+      if (msg.type === 'error') {
+        btnImport.disabled = false;
+        btnImport.textContent = 'Import to Figma';
+        errorMsg.textContent = 'Error: ' + msg.message;
+        errorMsg.classList.add('visible');
+      }
+    };
+  </script>
+</body>
+</html>
